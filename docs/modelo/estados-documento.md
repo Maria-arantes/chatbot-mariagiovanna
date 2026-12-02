@@ -1,3 +1,4 @@
+```mermaid
 flowchart TD
     inicio(( )) --> enviado[enviado]
     enviado -->|extrair| extraindo_texto(extraindo_texto)
@@ -8,3 +9,4 @@ flowchart TD
     falha -->|"reprocessar (máx. 3x)"| enviado
     falha -->|"após 3 falhas"| fim((( )))
     disponivel --> fim
+```
