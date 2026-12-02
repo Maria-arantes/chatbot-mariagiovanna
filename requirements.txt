@@ -1,6 +1,10 @@
 fastapi>=0.115
 uvicorn>=0.30
 pytest>=8.0
+# aula 6: envio de arquivos e extração de texto
+python-multipart>=0.0.9
+pypdf>=4.0
+beautifulsoup4>=4.12
 # cliente HTTP dos testes: versões novas do FastAPI usam httpx2; as antigas, httpx
 httpx2
 httpx>=0.27
