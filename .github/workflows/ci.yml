@@ -1,0 +1,41 @@
+# CI da disciplina: o GitHub roda sozinho, numa máquina limpa, o que você faz à mão
+# no começo da aula (rotina do desenvolvedor, passos 1 a 3).
+# Linhas que começam com # são comentários (o GitHub ignora).
+
+name: CI                      # nome que aparece na aba Actions e no PR
+
+on:                           # QUANDO o CI roda (à mão: você decide quando rodar)
+  push:
+    branches: [main]          # a cada push na main (inclui o merge de um PR)
+  pull_request:               # ao abrir um PR e a cada push no branch dele
+  workflow_dispatch:          # botão "Run workflow" na aba Actions (depois que o arquivo estiver na main)
+
+permissions:
+  contents: read              # o CI só lê o repositório: não faz push nem apaga nada
+
+concurrency:                  # push novo no mesmo branch cancela a execução antiga
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Testes              # nome do check no fim da página do PR
+    runs-on: ubuntu-latest    # máquina Linux nova e vazia, apagada no fim (à mão: o seu computador)
+    steps:                    # passos em ordem; se um falha, o CI fica vermelho
+      - name: Baixar o código do repositório
+        uses: actions/checkout@v6        # à mão: git clone / git pull (rotina 1 e 2)
+
+      - name: Instalar o Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"         # à mão: o Python do laboratório (py --version); não precisa de .venv: a máquina é nova
+          cache: pip                     # guarda os pacotes baixados para as próximas execuções
+
+      - name: Instalar as dependências
+        run: python -m pip install -r requirements.txt   # à mão: py -m pip install -r requirements.txt (rotina 2)
+
+      - name: Testes do professor intactos
+        run: python .github/conferir_testes.py           # à mão: git diff main --diff-filter=M -- tests/ (prova no PR)
+
+      - name: Rodar os testes
+        run: python -m pytest -v                         # à mão: py -m pytest (rotina 3); o resultado aparece sozinho no PR
