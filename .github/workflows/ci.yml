@@ -28,7 +28,7 @@ jobs:
       - name: Instalar o Python
         uses: actions/setup-python@v6
         with:
-          python-version: "3.12"         # à mão: o Python do laboratório (py --version); não precisa de .venv: a máquina é nova
+          python-version: "3.14.8"         # à mão: o Python do laboratório (py --version); não precisa de .venv: a máquina é nova
           cache: pip                     # guarda os pacotes baixados para as próximas execuções
 
       - name: Instalar as dependências
