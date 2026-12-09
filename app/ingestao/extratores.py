@@ -25,7 +25,20 @@ class ExtratorPDF:
     # PDF que não abre: raise ExtracaoError com o motivo (use "from erro").
     # PDF sem texto (escaneado ou vazio): raise ExtracaoError("PDF sem texto ...").
     def extrair(self, caminho: Path) -> str:
-        raise NotImplementedError("TODO 3")
+        try:
+            leitor = PdfReader(caminho)
+            paginas = []
+            for pagina in leitor.pages:
+                texto = pagina.extract_text()
+                if texto:
+                    paginas.append(texto)
+        except Exception as erro:
+            raise ExtracaoError(f"Não foi possível abrir o PDF: {erro}") from erro
+
+        texto_completo = "\n".join(paginas).strip()
+        if not texto_completo:
+            raise ExtracaoError("PDF sem texto aproveitável")
+        return texto_completo
 
 
 class ExtratorHTML:
@@ -37,4 +50,18 @@ class ExtratorHTML:
     # Remova as marcas de FORA_DO_CONTEUDO antes de pegar o texto.
     # Página sem texto: raise ExtracaoError.
     def extrair(self, caminho: Path) -> str:
-        raise NotImplementedError("TODO 4")
+        try:
+            html = caminho.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as erro:
+            raise ExtracaoError(f"Não foi possível abrir o HTML: {erro}") from erro
+
+        pagina = BeautifulSoup(html, "html.parser")
+        for marca in self.FORA_DO_CONTEUDO:
+            for elemento in pagina.find_all(marca):
+                elemento.decompose()
+
+        texto = pagina.get_text(separator=" ", strip=True)
+        texto = " ".join(texto.split())
+        if not texto:
+            raise ExtracaoError("HTML sem texto aproveitável")
+        return texto
