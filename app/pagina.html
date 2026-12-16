@@ -12,16 +12,83 @@
   input { flex: 1; padding: .6rem; font-size: 1rem; }
   button { padding: .6rem 1.2rem; font-size: 1rem; }
   .aviso { color: #666; font-size: .9rem; }
+  .usuario { text-align: right; }
+  .usuario span { background: #dbe8f7; border-radius: 8px; padding: .4rem .7rem; display: inline-block; }
+  .chatbot { white-space: pre-line; }
+  .citacoes { font-size: .85rem; color: #555; margin: .2rem 0 1rem 1rem; padding: 0; }
 </style>
 </head>
 <body>
 <h1>Assistente de dúvidas</h1>
-<div id="conversa">
-  <p class="aviso">O assistente ainda não responde: a pergunta e a busca entram na aula 8.</p>
-</div>
-<form>
-  <input type="text" placeholder="Digite sua pergunta" aria-label="Pergunta" disabled>
-  <button type="submit" disabled>Enviar</button>
+<div id="conversa"></div>
+<form id="formulario">
+  <input id="pergunta" type="text" placeholder="Digite sua pergunta" aria-label="Pergunta" autocomplete="off">
+  <button type="submit">Enviar</button>
 </form>
+
+<script>
+// Aula 8 — a tela de chat (card "Conversar pela tela").
+// A página só chama a API: as regras ficam no Python (servico_pergunta.py etc.).
+
+const conversa = document.getElementById("conversa");
+const formulario = document.getElementById("formulario");
+const campo = document.getElementById("pergunta");
+let sessaoId = null;
+
+// PRONTO: acrescenta uma mensagem na conversa.
+// quem: "usuario" ou "chatbot"; citacoes: lista de textos (pode ser vazia).
+function mostrar(quem, texto, citacoes = []) {
+  const p = document.createElement("p");
+  p.className = quem;
+  if (quem === "usuario") {
+    const balao = document.createElement("span");
+    balao.textContent = texto;
+    p.appendChild(balao);
+  } else {
+    p.textContent = texto;
+  }
+  conversa.appendChild(p);
+  if (citacoes.length > 0) {
+    const lista = document.createElement("ul");
+    lista.className = "citacoes";
+    for (const c of citacoes) {
+      const item = document.createElement("li");
+      item.textContent = "Fonte: " + c;
+      lista.appendChild(item);
+    }
+    conversa.appendChild(lista);
+  }
+  conversa.scrollTop = conversa.scrollHeight;
+}
+
+// AULA 8 — TODO 19 (Conversar pela tela): ao abrir a página (RF01).
+// Chame POST /sessoes com fetch, guarde o id em sessaoId e mostre a saudação com mostrar("chatbot", ...).
+// Se a resposta não vier com status 201, mostre um aviso de erro.
+async function iniciar() {
+  mostrar("chatbot", "A tela ainda não conversa: faltam os TODOs 19 e 20.");
+}
+
+// AULA 8 — TODO 20 (Conversar pela tela): ao enviar uma pergunta (RF06, RF07).
+// 1. mostre a pergunta com mostrar("usuario", texto)
+// 2. POST /sessoes/{sessaoId}/perguntas com o corpo JSON {"texto": texto}
+//    (headers: {"Content-Type": "application/json"}, body: JSON.stringify(...))
+// 3. guarde o sessao_id que voltou: se a sessão tinha encerrado (RF18), ele é outro
+// 4. mostre a resposta e as citações com mostrar("chatbot", resposta, citacoes)
+// 5. status diferente de 201: mostre um aviso de erro
+async function enviar(texto) {
+  mostrar("usuario", texto);
+  mostrar("chatbot", "TODO 20: a pergunta ainda não vai para a API.");
+}
+
+// PRONTO: liga o formulário ao enviar() e começa a conversa ao abrir a página.
+formulario.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const texto = campo.value.trim();
+  if (!texto) return;
+  campo.value = "";
+  await enviar(texto);
+});
+iniciar();
+</script>
 </body>
 </html>

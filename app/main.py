@@ -1,20 +1,31 @@
 """Ponto de entrada do assistente de dúvidas.
 
-Este é o esqueleto do projeto: só sobe a API e a página de chat.
-As regras de negócio entram módulo a módulo: a aula 6 trouxe a ingestão.
+Este é o esqueleto do projeto: sobe a API e a página de chat.
+As regras de negócio entram módulo a módulo: a aula 6 trouxe a ingestão;
+a aula 8, a sessão, a pergunta, a busca, a citação e a tela de chat.
 
-Para rodar:  py -m uvicorn app.main:app --reload
+Para rodar:  py -m uvicorn app.main:app --reload  →  127.0.0.1:8000 (chat) e /docs
 """
 
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 
 from app.ingestao.rotas import rotas as rotas_documentos
+from app.migracoes import aplicar_migracoes
+from app.pergunta.rotas import rotas as rotas_sessoes
 
 PASTA = Path(__file__).parent
+
+
+@asynccontextmanager
+async def ao_subir(app: FastAPI):
+    # Aula 8: ao subir o sistema, aplica as migrations que faltam (sem apagar dados).
+    aplicar_migracoes(app.state.caminho_banco)
+    yield
 
 
 def criar_app(caminho_banco: str | None = None, pasta_dados: str | None = None) -> FastAPI:
@@ -24,7 +35,7 @@ def criar_app(caminho_banco: str | None = None, pasta_dados: str | None = None) 
     fixá-los no código: assim os testes usam um banco e uma pasta temporários
     e nunca tocam nos de verdade.
     """
-    app = FastAPI(title="Assistente de dúvidas")
+    app = FastAPI(title="Assistente de dúvidas", lifespan=ao_subir)
     # Tudo o que a aplicação gera fica em dados/ (fora do Git):
     #   dados/chatbot.db     o banco SQLite
     #   dados/documentos/    os arquivos enviados
@@ -32,6 +43,7 @@ def criar_app(caminho_banco: str | None = None, pasta_dados: str | None = None) 
     app.state.caminho_banco = caminho_banco or str(dados / "chatbot.db")
     app.state.pasta_dados = pasta_dados or str(dados / "documentos")
     app.include_router(rotas_documentos)
+    app.include_router(rotas_sessoes)
 
     @app.get("/", response_class=HTMLResponse)
     def pagina() -> str:
