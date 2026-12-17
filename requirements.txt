@@ -8,3 +8,6 @@ beautifulsoup4>=4.12
 # cliente HTTP dos testes: versões novas do FastAPI usam httpx2; as antigas, httpx
 httpx2
 httpx>=0.27
+beautifulsoup4
+pypdf
+python-multipart
