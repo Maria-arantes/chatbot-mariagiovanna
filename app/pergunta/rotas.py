@@ -49,12 +49,17 @@ class PerguntaEntrada(BaseModel):
 #   SessaoNaoEncontradaError vira HTTPException 404.
 @rotas.post("", status_code=201)
 def iniciar_sessao(request: Request):
-    raise NotImplementedError("aula 8")
+    sessao = servico_sessao(request).iniciar()
+    return {"id": sessao.id, "saudacao": SAUDACAO}
 
 
 @rotas.get("/{id}")
 def ver_sessao(request: Request, id: int):
-    raise NotImplementedError("aula 8")
+    try:
+        mensagens = servico_sessao(request).historico(id)
+    except SessaoNaoEncontradaError as erro:
+        raise HTTPException(status_code=404, detail=str(erro)) from erro
+    return {"id": id, "mensagens": [mensagem_json(m) for m in mensagens]}
 
 
 # AULA 8 — Fazer pergunta — PRONTO: a rota chama o TODO 16 (servico_pergunta.py).

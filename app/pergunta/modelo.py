@@ -27,7 +27,7 @@ class Sessao:
     # True se a última mensagem foi há MAIS de TEMPO_LIMITE (30 min) em relação a "agora".
     # "agora" vem de fora (não use datetime.now() aqui): assim os testes controlam o relógio.
     def encerrada(self, agora: datetime) -> bool:
-        raise NotImplementedError("aula 8")
+        return agora - self.ultima_mensagem_em > TEMPO_LIMITE
 
 
 @dataclass
